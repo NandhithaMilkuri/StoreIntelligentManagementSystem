@@ -1,0 +1,24 @@
+# Store Intelligence System – Python dependencies
+# Install with: pip install -r requirements.txt
+
+# ── API framework ──────────────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# ── Database ───────────────────────────────────────────────────────────────────
+motor>=3.3.2          # async MongoDB driver for FastAPI
+pymongo>=4.7.0        # sync MongoDB (used by motor internally)
+
+# ── Computer vision & detection ───────────────────────────────────────────────
+opencv-python>=4.9.0
+ultralytics>=8.2.0    # YOLOv8
+torch>=2.2.0          # PyTorch (installed by ultralytics but listed explicitly)
+
+# ── Data processing ────────────────────────────────────────────────────────────
+pandas>=2.2.0
+numpy>=1.26.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+httpx>=0.27.0          # async HTTP client (optional, for webhook integrations)

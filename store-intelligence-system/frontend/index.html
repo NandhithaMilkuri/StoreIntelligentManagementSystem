@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store Intelligence – Brigade Road, Bangalore</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="logo">
+    <span class="logo-icon">◈</span>
+    <div>
+      <div class="logo-title">StoreIQ</div>
+      <div class="logo-sub">Brigade Road · ST1008</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="#" class="nav-item active" data-view="overview">
+      <svg viewBox="0 0 20 20"><rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="7" height="7" rx="1"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+      Overview
+    </a>
+    <a href="#" class="nav-item" data-view="zones">
+      <svg viewBox="0 0 20 20"><path d="M2 2h16v16H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 10h16M10 2v16" stroke="currentColor" stroke-width="1"/></svg>
+      Zone Map
+    </a>
+    <a href="#" class="nav-item" data-view="events">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5"/></svg>
+      Events
+    </a>
+    <a href="#" class="nav-item" data-view="alerts">
+      <svg viewBox="0 0 20 20"><path d="M10 2l8 16H2z" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="9" x2="10" y2="13" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="15.5" r="0.8" fill="currentColor"/></svg>
+      Alerts
+      <span class="badge" id="alert-badge">0</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="status-dot" id="conn-dot"></div>
+    <span id="conn-label">Connecting…</span>
+  </div>
+</aside>
+
+<!-- ── MAIN ────────────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- ── HEADER ── -->
+  <header class="topbar">
+    <div>
+      <h1 class="page-title">Live Intelligence Dashboard</h1>
+      <p class="page-sub">Real-time CCTV analytics · <span id="live-time">--:--:--</span></p>
+    </div>
+    <div class="topbar-right">
+      <div class="cam-pills">
+  <span class="cam-pill active">CAM 1</span>
+  <span class="cam-pill active">CAM 2</span>
+  <span class="cam-pill active">CAM 3</span>
+  <span class="cam-pill active">CAM 4</span>
+  <span class="cam-pill active">CAM 5</span>
+</div>
+      <button class="refresh-btn" onclick="fetchAll()">↻ Refresh</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       VIEW: OVERVIEW
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <section class="view active" id="view-overview">
+
+    <!-- ── KPI cards ── -->
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi-visitors">
+        <div class="kpi-icon v">👤</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Total Visitors Today</div>
+          <div class="kpi-value" id="v-total">—</div>
+          <div class="kpi-delta" id="v-delta">↑ loading…</div>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-active">
+        <div class="kpi-icon a">🔴</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Active in Store</div>
+          <div class="kpi-value" id="v-active">—</div>
+          <div class="kpi-delta">live count</div>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-alerts">
+        <div class="kpi-icon al">⚠</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Crowd Alerts</div>
+          <div class="kpi-value" id="v-alerts">—</div>
+          <div class="kpi-delta">last 1 hr</div>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-dwell">
+        <div class="kpi-icon d">⏱</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Avg Dwell Time</div>
+          <div class="kpi-value" id="v-dwell">—</div>
+          <div class="kpi-delta">minutes</div>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-conv">
+        <div class="kpi-icon c">💳</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Conversion Rate</div>
+          <div class="kpi-value" id="v-conv">—</div>
+          <div class="kpi-delta">visitors → buyers</div>
+        </div>
+      </div>
+      <div class="kpi-card" id="kpi-rev">
+        <div class="kpi-icon r">₹</div>
+        <div class="kpi-body">
+          <div class="kpi-label">Revenue Today</div>
+          <div class="kpi-value" id="v-rev">—</div>
+          <div class="kpi-delta">GMV</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Charts row ── -->
+    <div class="chart-row">
+      <div class="card chart-card wide">
+        <div class="card-header">
+          <span>Hourly Foot Traffic</span>
+          <span class="tag">Today</span>
+        </div>
+        <canvas id="chart-hourly" height="120"></canvas>
+      </div>
+      <div class="card chart-card">
+        <div class="card-header">
+          <span>Category Breakdown</span>
+          <span class="tag">Sales</span>
+        </div>
+        <canvas id="chart-category" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- ── Zone cards row ── -->
+    <div class="section-title">Zone Occupancy</div>
+    <div class="zone-grid" id="zone-cards"></div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       VIEW: ZONE MAP
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-zones">
+    <div class="card" style="padding:24px">
+      <div class="card-header"><span>Floor Plan – Heatmap View</span><span class="tag">ST1008</span></div>
+      <div class="floorplan" id="floorplan">
+        <div class="fp-zone" id="fp-entrance"   style="left:0%;top:0%;width:35%;height:50%">
+          <div class="fp-label">Entrance</div><div class="fp-count" id="fp-c-entrance">0</div>
+        </div>
+        <div class="fp-zone" id="fp-cosmetics"  style="left:35%;top:0%;width:30%;height:50%">
+          <div class="fp-label">Cosmetics</div><div class="fp-count" id="fp-c-cosmetics">0</div>
+        </div>
+        <div class="fp-zone" id="fp-skincare"   style="left:65%;top:0%;width:35%;height:50%">
+          <div class="fp-label">Skin Care</div><div class="fp-count" id="fp-c-skincare">0</div>
+        </div>
+        <div class="fp-zone" id="fp-fragrance"  style="left:0%;top:50%;width:35%;height:50%">
+          <div class="fp-label">Fragrance</div><div class="fp-count" id="fp-c-fragrance">0</div>
+        </div>
+        <div class="fp-zone" id="fp-general"    style="left:35%;top:50%;width:30%;height:50%">
+          <div class="fp-label">General</div><div class="fp-count" id="fp-c-general">0</div>
+        </div>
+        <div class="fp-zone" id="fp-billing"    style="left:65%;top:50%;width:35%;height:50%">
+          <div class="fp-label">Billing</div><div class="fp-count" id="fp-c-billing">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zone-detail-grid" id="zone-detail-grid"></div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       VIEW: EVENTS
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-events">
+    <div class="card" style="padding:24px">
+      <div class="card-header">
+        <span>Event Stream</span>
+        <select id="event-filter" onchange="filterEvents()" class="select-pill">
+          <option value="">All events</option>
+          <option value="zone_entry">zone_entry</option>
+          <option value="zone_exit">zone_exit</option>
+          <option value="crowd_detection">crowd_detection</option>
+        </select>
+      </div>
+      <div class="event-table-wrap">
+        <table class="event-table">
+          <thead><tr><th>Time</th><th>Type</th><th>Person</th><th>Zone</th></tr></thead>
+          <tbody id="event-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       VIEW: ALERTS
+  ════════════════════════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-alerts">
+    <div class="alerts-list" id="alerts-list"></div>
+  </section>
+
+</main>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
